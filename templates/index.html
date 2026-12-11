@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">Proyecto seguro (paso 1)</p>
+        <h1>Inventario</h1>
+        <p class="subtitle">Acceso con inicio de sesión. Datos guardados en MySQL.</p>
+      </div>
+      <div class="header-right">
+        <div class="badge hidden" id="total-badge">0 productos</div>
+        <div id="user-bar" class="user-bar hidden">
+          <span id="user-greeting" class="user-greeting"></span>
+          <button id="btn-logout" class="btn btn-ghost" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Auth -->
+      <section id="auth-panel" class="card auth-card">
+        <div class="tabs">
+          <button class="tab active" data-tab="login" type="button">Iniciar sesión</button>
+          <button class="tab" data-tab="register" type="button">Crear cuenta</button>
+        </div>
+
+        <form id="login-form" class="form" autocomplete="on">
+          <label class="field">
+            <span>Usuario</span>
+            <input type="text" name="username" required minlength="3" maxlength="50" placeholder="tu_usuario">
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input type="password" name="password" required minlength="6" placeholder="••••••">
+          </label>
+          <button class="btn btn-primary" type="submit">Entrar</button>
+        </form>
+
+        <form id="register-form" class="form hidden" autocomplete="on">
+          <label class="field">
+            <span>Usuario</span>
+            <input type="text" name="username" required minlength="3" maxlength="50" placeholder="Elige un usuario">
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input type="password" name="password" required minlength="6" placeholder="Mínimo 6 caracteres">
+          </label>
+          <label class="field">
+            <span>Confirmar contraseña</span>
+            <input type="password" name="confirm" required minlength="6" placeholder="Repite la contraseña">
+          </label>
+          <button class="btn btn-primary" type="submit">Crear cuenta</button>
+        </form>
+
+        <p id="auth-message" class="message" aria-live="polite"></p>
+      </section>
+
+      <!-- App -->
+      <div id="app-panel" class="grid hidden">
+        <section class="card">
+          <h2 id="form-title">Agregar producto</h2>
+          <form id="product-form" class="form">
+            <input type="hidden" name="id" id="product-id">
+            <label class="field">
+              <span>Nombre *</span>
+              <input type="text" name="name" placeholder="Ej: Tornillo 1/2&quot;" required maxlength="120">
+            </label>
+            <label class="field">
+              <span>SKU (opcional)</span>
+              <input type="text" name="sku" placeholder="Ej: TOR-001" maxlength="60">
+            </label>
+            <div class="row">
+              <label class="field">
+                <span>Cantidad</span>
+                <input type="number" name="quantity" min="0" step="1" value="0">
+              </label>
+              <label class="field">
+                <span>Precio</span>
+                <input type="number" name="price" min="0" step="0.01" value="0.00">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-submit-product">Guardar producto</button>
+              <button type="button" class="btn btn-ghost hidden" id="btn-cancel-edit">Cancelar</button>
+            </div>
+          </form>
+          <p id="form-message" class="message" aria-live="polite"></p>
+        </section>
+
+        <section class="card card-table">
+          <div class="table-header">
+            <h2>Productos</h2>
+            <button id="btn-refresh" type="button" class="btn btn-ghost">Actualizar</button>
+          </div>
+          <p id="list-message" class="message" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>SKU</th>
+                  <th>Cantidad</th>
+                  <th>Precio</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="products-body">
+                <!-- filas generadas por JS -->
+              </tbody>
+            </table>
+          </div>
+          <p id="empty-state" class="empty">No hay productos todavía.</p>
+        </section>
+
+        <section id="admin-panel" class="card card-table hidden">
+          <div class="table-header">
+            <h2>Usuarios (solo admin)</h2>
+            <button id="btn-refresh-users" type="button" class="btn btn-ghost">Actualizar</button>
+          </div>
+          <p id="users-message" class="message" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th>Creado</th>
+                  <th>Cambiar rol</th>
+                </tr>
+              </thead>
+              <tbody id="users-body">
+                <!-- filas generadas por JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="movements-panel" class="card card-table">
+          <div class="table-header">
+            <h2>Movimientos / Auditoría</h2>
+            <button id="btn-refresh-movements" type="button" class="btn btn-ghost">Actualizar</button>
+          </div>
+          <p id="movements-message" class="message" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Acción</th>
+                  <th>Producto</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="movements-body">
+                <!-- filas generadas por JS -->
+              </tbody>
+            </table>
+          </div>
+          <p id="movements-empty" class="empty">No hay movimientos todavía.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Paso 3: edición de productos + auditoría de movimientos (quién cambió qué).</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
